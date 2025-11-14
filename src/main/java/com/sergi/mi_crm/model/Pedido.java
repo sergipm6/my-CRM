@@ -13,7 +13,7 @@ public class Pedido {
     private Long id;
 
     private String descripcion;
-    private double total;
+    private Double total;
     private LocalDate fecha;
 
     //Relación con el cliente
@@ -52,10 +52,10 @@ public class Pedido {
         this.descripcion = descripcion;
     }
 
-    public double getTotal(){
+    public Double getTotal(){
         return total;
     }
-    public void setTotal(double total){
+    public void setTotal(Double total){
         this.total = total;
     }
 
