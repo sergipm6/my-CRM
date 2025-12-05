@@ -34,7 +34,7 @@ public class UsuarioController {
     }
 
     //Update (UPDATE)
-    @PutMapping
+    @PutMapping("/{id}")
     public Usuario update(@PathVariable Long id, @RequestBody Usuario datosNuevos){
         Usuario existente = usuarioService.findById(id)
                 .orElseThrow(() ->  new RuntimeException("Usuario no encontrado!"));
