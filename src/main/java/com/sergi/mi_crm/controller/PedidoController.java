@@ -12,30 +12,30 @@ public class PedidoController {
 
     private final PedidoService pedidoService;
 
-    public PedidoController(PedidoService pedidoService){
+    public PedidoController(PedidoService pedidoService) {
         this.pedidoService = pedidoService;
     }
 
-    //Read (GET)
+        //Read (GET)
     @GetMapping
-    public List<Pedido> getAll(){
+    public List<Pedido> getAll() {
         return pedidoService.findAll();
     }
 
     @GetMapping("/{id}")
-    public Optional<Pedido> getPedidoById(@PathVariable Long id){
+    public Optional<Pedido> getPedidoById(@PathVariable Long id) {
         return pedidoService.findById(id);
     }
 
     //Create (POST)
     @PostMapping
-    public Pedido create(@RequestBody Pedido pedido){
+    public Pedido create(@RequestBody Pedido pedido) {
         return pedidoService.save(pedido);
     }
 
     //Update (PUT)
     @PutMapping("/{id}")
-    public Pedido update(@PathVariable Long id, @RequestBody Pedido req){
+    public Pedido update(@PathVariable Long id, @RequestBody Pedido req) {
         Pedido existente = pedidoService.findById(id)
                 .orElseThrow(() -> new RuntimeException("Pedido no encontrado"));
         existente.setDescripcion(req.getDescripcion());
@@ -44,5 +44,12 @@ public class PedidoController {
 
 
         return pedidoService.save(existente);
+    }
+
+
+    ///Delete (DELETE)
+    @DeleteMapping("(/{id}")
+    public void delete(@PathVariable Long id){
+        pedidoService.deleteById(id);
     }
 }
