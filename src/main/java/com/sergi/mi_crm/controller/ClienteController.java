@@ -2,12 +2,13 @@ package com.sergi.mi_crm.controller;
 
 import com.sergi.mi_crm.service.ClienteService;
 import com.sergi.mi_crm.model.Cliente;
+import org.springframework.stereotype.Controller; // Usa Controller, no RestController
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
-import java.util.Optional;
 
-@RestController
-@RequestMapping("/api/clientes")
+@Controller
+@RequestMapping("/clientes")
 public class ClienteController {
 
     private final ClienteService clienteService;
@@ -16,39 +17,36 @@ public class ClienteController {
         this.clienteService = clienteService;
     }
 
+    // --- MÉTODOS PARA LA WEB (HTML) ---
 
     @GetMapping
-    public List<Cliente> getAllClientes() {
+    public String listarClientes(Model model) {
+        model.addAttribute("clientes", clienteService.findAll());
+        return "lista-clientes"; // Busca lista-clientes.html
+    }
+
+    @GetMapping("/nuevo")
+    public String mostrarFormulario(Model model) {
+        model.addAttribute("cliente", new Cliente());
+        return "form-cliente"; // Busca form-cliente.html
+    }
+
+    @PostMapping("/guardar")
+    public String guardar(@ModelAttribute Cliente cliente) {
+        clienteService.save(cliente);
+        return "redirect:/clientes"; // Redirige a la lista
+    }
+
+    @GetMapping("/eliminar/{id}")
+    public String eliminar(@PathVariable Long id) {
+        clienteService.deleteById(id);
+        return "redirect:/clientes";
+    }
+
+
+    @GetMapping("/api/json")
+    @ResponseBody // 2. Esto hace que este método se comporte como un RestController
+    public List<Cliente> getAllClientesJson() {
         return clienteService.findAll();
     }
-
-    @GetMapping("/{id}")
-    public Optional<Cliente> getClienteById(@PathVariable Long id){
-        return clienteService.findById(id);
-    }
-
-    @PostMapping
-    public Cliente crearCliente(@RequestBody Cliente cliente){
-        return clienteService.save(cliente);
-    }
-
-    @PutMapping("/{id}")
-    public Cliente actualizarCliente(@PathVariable Long id, @RequestBody Cliente clienteActualizado){
-
-        Cliente cliente = clienteService.findById(id)
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
-
-        cliente.setNombre(clienteActualizado.getNombre());
-        cliente.setEmail(clienteActualizado.getEmail());
-        cliente.setTelefono(clienteActualizado.getTelefono());
-
-        return clienteService.save(cliente);
-    }
-
-    @DeleteMapping("/{id}")
-    public void borrarCliente(@PathVariable Long id){
-        clienteService.deleteById(id);
-    }
-
-
 }

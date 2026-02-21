@@ -1,5 +1,6 @@
 package com.sergi.mi_crm.service;
 
+import com.sergi.mi_crm.model.RolNombre;
 import com.sergi.mi_crm.repository.UsuarioRepository;
 import com.sergi.mi_crm.model.Usuario;
 import org.springframework.stereotype.Service;
@@ -9,11 +10,28 @@ import java.util.Optional;
 @Service
 public class UsuarioService {
 
-
     private final UsuarioRepository usuarioRepository;
 
     public UsuarioService(UsuarioRepository usuarioRepository){
         this.usuarioRepository = usuarioRepository;
+    }
+
+
+    public Usuario login(String email, String password) {
+        return usuarioRepository.findAll().stream()
+                .filter(u -> u.getEmail().equals(email) && u.getPassword().equals(password))
+                .findFirst()
+                .orElse(null);
+    }
+
+    public Usuario registrarUsuario(Usuario usuario) {
+        // Lógica: Si es el primer usuario del sistema, hacerlo ADMIN, si no, USER
+        if (usuarioRepository.count() == 0) {
+            usuario.setRol(RolNombre.ROLE_ADMIN);
+        } else if (usuario.getRol() == null) {
+            usuario.setRol(RolNombre.ROLE_USER);
+        }
+        return usuarioRepository.save(usuario);
     }
 
     public List<Usuario> findAll(){

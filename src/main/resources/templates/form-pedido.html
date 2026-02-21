@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nuevo Pedido Profesional</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="/">
+            <img th:src="@{/images/mi-logo.png}" alt="Logo" height="35" class="me-2">
+            <span class="fw-bold">CRM Sergi</span>
+        </a>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <form th:action="@{/pedidos/guardar}" th:object="${pedido}" method="post">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Datos Generales</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Cliente</label>
+                            <select th:field="*{cliente}" class="form-select" required>
+                                <option value="">-- Seleccionar --</option>
+                                <option th:each="c : ${clientes}"
+                                        th:value="${c.id}"
+                                        th:text="${c.nombre + ' [' + c.nombreEmpresa + ']'}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Fecha Pedido</label>
+                            <input type="date" th:field="*{fecha}" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-danger">Descuento (%)</label>
+                            <input type="number" th:field="*{descuentoPorcentaje}"
+                                   id="inputDescuento" class="form-control"
+                                   min="0" max="100" step="1" oninput="calcularTotal()">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Estado</label>
+                            <select th:field="*{estado}" class="form-select">
+                                <option value="PENDIENTE">Pendiente</option>
+                                <option value="PAGADO">Pagado</option>
+                                <option value="ENVIADO">Enviado</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-cart me-2"></i>Productos del Pedido</h5>
+                        <button type="button" class="btn btn-sm btn-outline-light" onclick="agregarLinea()">+ Añadir Producto</button>
+                    </div>
+                    <div class="card-body">
+                        <table class="table" id="tablaProductos">
+                            <thead>
+                            <tr>
+                                <th style="width: 45%;">Producto</th>
+                                <th style="width: 20%;">Cantidad</th>
+                                <th style="width: 25%;">Precio Unid.</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody id="contenedorLineas">
+                            </tbody>
+                        </table>
+                        <div class="text-end mt-3 border-top pt-3">
+                            <h5 class="text-muted small">Subtotal: <span id="subtotalPedido">0.00</span>€</h5>
+                            <h4 class="fw-bold">Total Final: <span id="totalPedido">0.00</span>€</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-end">
+                    <a href="/pedidos" class="btn btn-secondary me-2">Cancelar</a>
+                    <button type="submit" class="btn btn-success btn-lg px-5">Crear Pedido</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script th:inline="javascript">
+    let lineaIdx = 0;
+    const productosDisponibles = [[${productos}]];
+
+    function agregarLinea() {
+        const html = `
+                <tr id="fila_${lineaIdx}">
+                    <td>
+                        <select name="detalles[${lineaIdx}].producto.id" class="form-select" onchange="actualizarPrecio(this, ${lineaIdx})" required>
+                            <option value="">Seleccionar...</option>
+                            ${productosDisponibles.map(p => `<option value="${p.id}" data-precio="${p.precio}">${p.nombre}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" name="detalles[${lineaIdx}].cantidad" class="form-control" value="1" min="1" oninput="calcularTotal()">
+                    </td>
+                    <td>
+                        <input type="number" name="detalles[${lineaIdx}].precioUnitario" class="form-control bg-light" step="0.01" readonly>
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="eliminarLinea(${lineaIdx})"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>`;
+        document.getElementById('contenedorLineas').insertAdjacentHTML('beforeend', html);
+        lineaIdx++;
+    }
+
+    function actualizarPrecio(select, idx) {
+        const precio = select.options[select.selectedIndex].getAttribute('data-precio');
+        // Usamos detalles en lugar de lineas para que coincida con el controlador
+        document.querySelector(`input[name="detalles[${idx}].precioUnitario"]`).value = precio;
+        calcularTotal();
+    }
+
+    function eliminarLinea(idx) {
+        const fila = document.getElementById(`fila_${idx}`);
+        if(fila) fila.remove();
+        calcularTotal();
+    }
+
+    function calcularTotal() {
+        let subtotal = 0;
+        const filas = document.querySelectorAll('#contenedorLineas tr');
+
+        filas.forEach(fila => {
+            const cant = fila.querySelector('input[name*="cantidad"]').value || 0;
+            const precio = fila.querySelector('input[name*="precioUnitario"]').value || 0;
+            subtotal += (parseFloat(cant) * parseFloat(precio));
+        });
+
+        const dtoPct = document.getElementById('inputDescuento').value || 0;
+        const totalConDescuento = subtotal * (1 - (dtoPct / 100));
+
+        document.getElementById('subtotalPedido').innerText = subtotal.toFixed(2);
+        document.getElementById('totalPedido').innerText = totalConDescuento.toFixed(2);
+    }
+
+    window.onload = agregarLinea;
+</script>
+</body>
+</html>
