@@ -2,82 +2,55 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Equipo | Mi CRM</title>
+    <title>Gestión de Empleados | Sergi CRM</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="bg-light">
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow">
-    <div class="container">
-        <a class="navbar-brand d-flex align-items-center" href="/">
-            <img th:src="@{/images/mi-logo.png}"
-                 alt="Logo"
-                 height="35"
-                 class="d-inline-block align-text-top me-2">
-            <span class="fw-bold">CRM Sergi</span>
+<div th:replace="~{fragments/navbar :: menu}"></div>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h3"><i class="fas fa-user-shield me-2 text-primary"></i>Equipo y Accesos</h2>
+        <a th:href="@{/usuarios/nuevo}" class="btn btn-primary shadow">
+            <i class="fas fa-plus me-1"></i> Nuevo Empleado
         </a>
-
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item" th:if="${session.usuarioLogueado != null and session.usuarioLogueado.rol.name() == 'ROLE_ADMIN'}">
-                    <a class="nav-link" th:href="@{/usuarios}">Trabajadores</a>
-                </li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/clientes}">Clientes (B2B)</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/productos}">Productos</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/pedidos}">Pedidos</a></li>
-            </ul>
-
-            <div class="d-flex align-items-center text-white">
-                <span class="me-3 border-end pe-3" th:if="${session.usuarioLogueado != null}">
-                    Hola, <span class="fw-bold text-info" th:text="${session.usuarioLogueado.nombre}">Empleado</span>
-                </span>
-                <a th:href="@{/logout}" class="btn btn-outline-light btn-sm">Salir</a>
-            </div>
-        </div>
     </div>
-</nav>
-<div class="container">
-    <div th:if="${session.usuarioLogueado != null and session.usuarioLogueado.rol.name() == 'ROLE_ADMIN'}" class="card shadow border-0">
-        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
-            <h4 class="mb-0">👥 Gestión del Equipo Comercial</h4>
-            <a th:href="@{/usuarios/nuevo}" class="btn btn-light btn-sm fw-bold shadow-sm">➕ Registrar Empleado</a>
-        </div>
-        <div class="card-body">
+
+    <div class="card shadow border-0">
+        <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mt-2">
-                    <thead class="table-light">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
                     <tr>
-                        <th>ID</th>
-                        <th>Nombre del Empleado</th>
-                        <th>Email Corporativo</th>
-                        <th>Nivel de Acceso</th>
+                        <th class="ps-4">ID</th>
+                        <th>Nombre</th>
+                        <th>Email (Usuario)</th>
+                        <th>Rol</th>
                         <th class="text-center">Acciones</th>
                     </tr>
                     </thead>
                     <tbody>
                     <tr th:each="u : ${usuarios}">
-                        <td th:text="${u.id}" class="text-muted"></td>
+                        <td th:text="${u.id}" class="ps-4 text-muted small"></td>
                         <td>
-                            <span th:text="${u.nombre}" class="fw-bold text-dark"></span>
-                            <span th:if="${u.id == session.usuarioLogueado.id}" class="badge bg-dark ms-2 small">Tú</span>
+                            <div class="fw-bold text-dark" th:text="${u.nombre}"></div>
                         </td>
                         <td th:text="${u.email}"></td>
                         <td>
-                            <span th:if="${u.rol.name() == 'ROLE_ADMIN'}" class="badge bg-danger rounded-pill px-3">ADMIN</span>
-                            <span th:if="${u.rol.name() == 'ROLE_USER'}" class="badge bg-info text-dark rounded-pill px-3">COMERCIAL</span>
+                                <span class="badge rounded-pill"
+                                      th:classappend="${u.rol.name() == 'ROLE_ADMIN' ? 'bg-danger' : 'bg-info text-dark'}"
+                                      th:text="${u.rol}"></span>
                         </td>
                         <td class="text-center">
-                            <a th:if="${u.id != session.usuarioLogueado.id}"
-                               class="btn btn-outline-danger btn-sm border-0"
+                            <a th:if="${session.usuarioLogueado.id != u.id}"
                                th:href="@{/usuarios/eliminar/{id}(id=${u.id})}"
-                               onclick="return confirm('¿Estás seguro de dar de baja a este empleado?')">
-                                🗑️ Eliminar
+                               class="btn btn-outline-danger btn-sm"
+                               onclick="return confirm('¿Estás seguro de revocar el acceso a este usuario?')">
+                                <i class="fas fa-user-minus"></i> Eliminar
                             </a>
-                            <span th:if="${u.id == session.usuarioLogueado.id}" class="text-muted small italic">Sistema</span>
+                            <span th:if="${session.usuarioLogueado.id == u.id}" class="badge bg-secondary">Tú (Sesión activa)</span>
                         </td>
                     </tr>
                     </tbody>
@@ -85,16 +58,7 @@
             </div>
         </div>
     </div>
-
-    <div th:if="${session.usuarioLogueado != null and session.usuarioLogueado.rol.name() != 'ROLE_ADMIN'}" class="alert alert-danger shadow border-0 p-4 text-center">
-        <div class="fs-1 mb-3">🚫</div>
-        <h4 class="alert-heading fw-bold">Acceso Restringido</h4>
-        <p>No tienes permisos de Administrador para gestionar el equipo. Esta acción ha sido registrada en el log de seguridad.</p>
-        <hr>
-        <a th:href="@{/pedidos}" class="btn btn-danger px-4 fw-bold">Regresar al Panel de Ventas</a>
-    </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

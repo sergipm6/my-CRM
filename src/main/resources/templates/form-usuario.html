@@ -2,94 +2,47 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Equipo | Registro de Trabajador</title>
+    <title>CRM | Nuevo Empleado</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
-
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow">
-    <div class="container">
-        <a class="navbar-brand d-flex align-items-center" href="/">
-            <img th:src="@{/images/mi-logo.png}"
-                 alt="Logo"
-                 height="35"
-                 class="d-inline-block align-text-top me-2">
-            <span class="fw-bold">CRM Sergi</span>
-        </a>
-
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item" th:if="${session.usuarioLogueado != null and session.usuarioLogueado.rol.name() == 'ROLE_ADMIN'}">
-                    <a class="nav-link" th:href="@{/usuarios}">Trabajadores</a>
-                </li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/clientes}">Clientes (B2B)</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/productos}">Productos</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/pedidos}">Pedidos</a></li>
-            </ul>
-
-            <div class="d-flex align-items-center text-white">
-                <span class="me-3 border-end pe-3" th:if="${session.usuarioLogueado != null}">
-                    Hola, <span class="fw-bold text-info" th:text="${session.usuarioLogueado.nombre}">Empleado</span>
-                </span>
-                <a th:href="@{/logout}" class="btn btn-outline-light btn-sm">Salir</a>
-            </div>
-        </div>
-    </div>
-</nav>
+<div th:replace="~{fragments/navbar :: menu}"></div>
 
 <div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card shadow-lg border-0">
-                <div class="card-header bg-primary text-white text-center py-3">
-                    <h4 class="mb-0">👤 Registro de Nuevo Empleado</h4>
+    <div class="card shadow border-0 mx-auto" style="max-width: 500px;">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Registrar Nuevo Empleado</h5>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/usuarios/guardar}" th:object="${usuario}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Nombre Completo</label>
+                    <input type="text" th:field="*{nombre}" class="form-control" required>
                 </div>
-                <div class="card-body p-4">
-                    <form th:action="@{/usuarios/guardar}" th:object="${usuario}" method="post">
-
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Nombre Completo</label>
-                            <input type="text" th:field="*{nombre}" class="form-control" placeholder="Ej: Juan Pérez" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Correo Electrónico Corporativo</label>
-                            <input type="email" th:field="*{email}" class="form-control" placeholder="juan.perez@empresa.com" required>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">Teléfono de Contacto</label>
-                                <input type="text" th:field="*{telefono}" class="form-control" placeholder="+34 600 000 000">
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold text-primary">Rol / Permisos</label>
-                                <select th:field="*{rol}" class="form-select border-primary" required>
-                                    <option value="ROLE_USER">Comercial (USER)</option>
-                                    <option value="ROLE_ADMIN">Administrador (ADMIN)</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="alert alert-warning mt-3 border-0">
-                            <small>⚠️ <strong>Nota:</strong> Asegúrate de que el email sea único. El nuevo usuario podrá acceder al CRM inmediatamente tras el registro.</small>
-                        </div>
-
-                        <div class="d-grid gap-2 mt-4">
-                            <button type="submit" class="btn btn-primary btn-lg fw-bold shadow">Guardar Empleado</button>
-                            <a th:href="@{/usuarios}" class="btn btn-link text-muted text-center">Cancelar y volver</a>
-                        </div>
-                    </form>
+                <div class="mb-3">
+                    <label class="form-label">Email (Será su usuario)</label>
+                    <input type="email" th:field="*{email}" class="form-control" required>
                 </div>
-            </div>
+                <div class="mb-3">
+                    <label class="form-label">Contraseña Inicial</label>
+                    <input type="password" th:field="*{password}" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <select th:field="*{rol}" class="form-select" required>
+                        <option value="" disabled selected>Selecciona un rol...</option>
+                        <option th:each="r : ${roles}"
+                                th:value="${r}"
+                                th:text="${r.name() == 'ROLE_ADMIN' ? 'Administrador' : 'Empleado'}">
+                        </option>
+                    </select>
+                </div>
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success">Crear Cuenta</button>
+                    <a th:href="@{/usuarios}" class="btn btn-light">Volver</a>
+                </div>
+            </form>
         </div>
     </div>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

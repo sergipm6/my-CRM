@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "usuarios") // Cambiado a plural para evitar conflictos con palabras reservadas
+@Table(name = "usuario")
 public class Usuario {
 
     @Id
@@ -16,7 +16,7 @@ public class Usuario {
     private String nombre;
     private String email;
     private String telefono;
-    private String password; // ¡Importante para el login!
+    private String password;
 
     @Enumerated(EnumType.STRING)
     private RolNombre rol;

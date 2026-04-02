@@ -2,71 +2,44 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Historial de Ventas | Mi CRM</title>
+    <title>Historial de Ventas | Sergi CRM</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         .table-v-align td { vertical-align: middle; }
-        .badge-vendedor { font-size: 0.8em; }
         .total-highlight { font-size: 1.1em; color: #198754; font-weight: bold; }
         @media print { .no-print { display: none !important; } }
     </style>
 </head>
 <body class="bg-light">
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow">
-    <div class="container">
-        <a class="navbar-brand d-flex align-items-center" href="/">
-            <img th:src="@{/images/mi-logo.png}"
-                 alt="Logo"
-                 height="35"
-                 class="d-inline-block align-text-top me-2">
-            <span class="fw-bold">CRM Sergi</span>
-        </a>
-
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item" th:if="${session.usuarioLogueado != null and session.usuarioLogueado.rol.name() == 'ROLE_ADMIN'}">
-                    <a class="nav-link" th:href="@{/usuarios}">Trabajadores</a>
-                </li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/clientes}">Clientes (B2B)</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/productos}">Productos</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/pedidos}">Pedidos</a></li>
-            </ul>
-
-            <div class="d-flex align-items-center text-white">
-                <span class="me-3 border-end pe-3" th:if="${session.usuarioLogueado != null}">
-                    Hola, <span class="fw-bold text-info" th:text="${session.usuarioLogueado.nombre}">Empleado</span>
-                </span>
-                <a th:href="@{/logout}" class="btn btn-outline-light btn-sm">Salir</a>
-            </div>
-        </div>
-    </div>
-</nav>
+<div th:replace="~{fragments/navbar :: menu}"></div>
 
 <div class="container mb-5">
     <div class="card shadow border-0">
         <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
-            <h4 class="mb-0 text-white">📦 Historial de Pedidos</h4>
-            <a th:href="@{/pedidos/nuevo}" class="btn btn-warning btn-sm fw-bold shadow-sm no-print">🛒 Generar Nuevo Pedido</a>
+            <h4 class="mb-0 text-white"><i class="bi bi- receipt me-2"></i> Historial de Pedidos</h4>
+            <a th:href="@{/pedidos/nuevo}" class="btn btn-warning btn-sm fw-bold shadow-sm no-print">
+                <i class="bi bi-cart-plus-fill"></i> Generar Nuevo Pedido
+            </a>
         </div>
 
         <div class="card-body">
             <div class="row mb-4 no-print">
                 <div class="col-md-6">
                     <div class="input-group shadow-sm">
-                        <span class="input-group-text bg-white border-end-0 text-muted">🔍</span>
+                        <span class="input-group-text bg-white border-end-0 text-muted">
+                            <i class="bi bi-search"></i>
+                        </span>
                         <input type="text" id="buscador" class="form-control border-start-0"
-                               placeholder="Filtrar por empresa, CIF o vendedor..." onkeyup="filtrarTabla()">
+                               placeholder="Filtrar por cliente, empresa, vendedor..." onkeyup="filtrarTabla()">
                     </div>
                 </div>
             </div>
 
             <div class="table-responsive">
-                <table class="table table-hover shadow-sm bg-white">
+                <table class="table table-hover align-middle bg-white" id="tablaPedidos">
                     <thead class="table-dark">
                     <tr>
                         <th>Fecha</th>
@@ -74,49 +47,63 @@
                         <th>Vendedor</th>
                         <th>Total</th>
                         <th>Estado</th>
-                        <th>Acciones</th>
+                        <th class="no-print">Acciones</th>
                     </tr>
                     </thead>
                     <tbody>
                     <tr th:each="p : ${pedidos}">
                         <td th:text="${#temporals.format(p.fecha, 'dd/MM/yyyy HH:mm')}"></td>
-                        <td th:text="${p.cliente.nombre + ' (' + p.cliente.nombreEmpresa + ')'}"></td>
-                        <td th:text="${p.usuario.nombre}"></td>
-                        <td class="fw-bold text-success" th:text="${#numbers.formatDecimal(p.total, 1, 2) + '€'}"></td>
                         <td>
-                <span class="badge"
-                      th:classappend="${p.estado == 'PAGADO' ? 'bg-success' : 'bg-warning'}"
-                      th:text="${p.estado}"></span>
+                            <span class="fw-bold" th:text="${p.cliente.nombre}"></span><br>
+                            <small class="text-muted" th:text="${p.cliente.nombreEmpresa}"></small>
                         </td>
                         <td>
-                            <a th:href="@{/pedidos/ver/{id}(id=${p.id})}" class="btn btn-sm btn-outline-info"><i class="bi bi-eye"></i></a>
-                            <a th:href="@{/pedidos/eliminar/{id}(id=${p.id})}" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Borrar pedido?')"><i class="bi bi-trash"></i></a>
+                            <span class="badge bg-light text-dark border" th:text="${p.usuario?.nombre} ?: 'Sin asignar'"></span>
+                        </td>
+                        <td class="total-highlight" th:text="${#numbers.formatCurrency(p.total)}"></td>
+                        <td>
+                            <span class="badge rounded-pill px-3"
+                                  th:classappend="${p.estado == 'PAGADO' ? 'bg-success' : 'bg-warning'}"
+                                  th:text="${p.estado}"></span>
+                        </td>
+                        <td class="no-print">
+                            <div class="btn-group shadow-sm">
+                                <a th:href="@{/pedidos/ver/{id}(id=${p.id})}" class="btn btn-outline-info btn-sm" title="Ver Detalle">
+                                    <i class="bi bi-eye-fill"></i>
+                                </a>
+                                <a th:href="@{/pedidos/eliminar/{id}(id=${p.id})}"
+                                   class="btn btn-outline-danger btn-sm"
+                                   title="Eliminar"
+                                   onclick="return confirm('¿Borrar pedido permanentemente?')">
+                                    <i class="bi bi-trash-fill"></i>
+                                </a>
+                            </div>
                         </td>
                     </tr>
                     </tbody>
                 </table>
             </div>
 
-            <div th:if="${#lists.isEmpty(pedidos)}" class="alert alert-info text-center mt-3">
-                No se han registrado pedidos todavía. ¡Empieza a vender!
+            <div th:if="${#lists.isEmpty(pedidos)}" class="alert alert-info text-center mt-3 border-0">
+                <i class="bi bi-info-circle me-2"></i> No se han registrado pedidos todavía.
             </div>
         </div>
     </div>
 </div>
 
+<div th:replace="~{fragments/footer :: pie}"></div>
+
 <script>
     function filtrarTabla() {
-        let input = document.getElementById("buscador");
-        let filter = input.value.toLowerCase();
-        let rows = document.getElementById("tablaPedidos").getElementsByTagName("tr");
+        const filter = document.getElementById("buscador").value.toLowerCase();
+        const rows = document.querySelector("#tablaPedidos tbody").getElementsByTagName("tr");
 
-        for (let i = 1; i < rows.length; i++) {
-            let text = rows[i].textContent.toLowerCase();
-            rows[i].style.display = text.includes(filter) ? "" : "none";
+        for (let row of rows) {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(filter) ? "" : "none";
         }
     }
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

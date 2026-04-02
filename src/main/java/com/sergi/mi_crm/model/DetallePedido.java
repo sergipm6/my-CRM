@@ -53,4 +53,10 @@ public class DetallePedido {
     public void setId(Long id) {
         this.id = id;
     }
+    public Double getSubtotal() {
+        if (this.cantidad != null && this.precioUnitario != null) {
+            return this.cantidad * this.precioUnitario;
+        }
+        return 0.0;
+    }
 }

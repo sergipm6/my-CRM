@@ -2,34 +2,33 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Nuevo Pedido Profesional</title>
+    <title>Nuevo Pedido Profesional | Sergi CRM</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 </head>
 <body class="bg-light">
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow">
-    <div class="container">
-        <a class="navbar-brand d-flex align-items-center" href="/">
-            <img th:src="@{/images/mi-logo.png}" alt="Logo" height="35" class="me-2">
-            <span class="fw-bold">CRM Sergi</span>
-        </a>
-    </div>
-</nav>
+<div th:replace="~{fragments/navbar :: menu}"></div>
 
 <div class="container pb-5">
+    <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span th:text="${param.error}">Error al guardar el pedido</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
     <form th:action="@{/pedidos/guardar}" th:object="${pedido}" method="post">
         <div class="row">
             <div class="col-md-4">
-                <div class="card shadow mb-4">
-                    <div class="card-header bg-primary text-white">
+                <div class="card shadow border-0 mb-4">
+                    <div class="card-header bg-primary text-white py-3">
                         <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Datos Generales</h5>
                     </div>
                     <div class="card-body">
                         <div class="mb-3">
                             <label class="form-label fw-bold">Cliente</label>
                             <select th:field="*{cliente}" class="form-select" required>
-                                <option value="">-- Seleccionar --</option>
+                                <option value="">-- Seleccionar Cliente --</option>
                                 <option th:each="c : ${clientes}"
                                         th:value="${c.id}"
                                         th:text="${c.nombre + ' [' + c.nombreEmpresa + ']'}"></option>
@@ -58,13 +57,15 @@
             </div>
 
             <div class="col-md-8">
-                <div class="card shadow">
-                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <div class="card shadow border-0">
+                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
                         <h5 class="mb-0"><i class="bi bi-cart me-2"></i>Productos del Pedido</h5>
-                        <button type="button" class="btn btn-sm btn-outline-light" onclick="agregarLinea()">+ Añadir Producto</button>
+                        <button type="button" class="btn btn-sm btn-info text-white" onclick="agregarLinea()">
+                            <i class="bi bi-plus-circle me-1"></i> Añadir Producto
+                        </button>
                     </div>
                     <div class="card-body">
-                        <table class="table" id="tablaProductos">
+                        <table class="table align-middle" id="tablaProductos">
                             <thead>
                             <tr>
                                 <th style="width: 45%;">Producto</th>
@@ -76,21 +77,26 @@
                             <tbody id="contenedorLineas">
                             </tbody>
                         </table>
+
                         <div class="text-end mt-3 border-top pt-3">
                             <h5 class="text-muted small">Subtotal: <span id="subtotalPedido">0.00</span>€</h5>
-                            <h4 class="fw-bold">Total Final: <span id="totalPedido">0.00</span>€</h4>
+                            <h4 class="fw-bold text-primary">Total Final: <span id="totalPedido">0.00</span>€</h4>
                         </div>
                     </div>
                 </div>
 
                 <div class="mt-4 d-flex justify-content-end">
-                    <a href="/pedidos" class="btn btn-secondary me-2">Cancelar</a>
-                    <button type="submit" class="btn btn-success btn-lg px-5">Crear Pedido</button>
+                    <a href="/pedidos" class="btn btn-outline-secondary me-2 px-4">Cancelar</a>
+                    <button type="submit" class="btn btn-success btn-lg px-5 shadow">
+                        <i class="bi bi-check-circle me-2"></i>Crear Pedido
+                    </button>
                 </div>
             </div>
         </div>
     </form>
 </div>
+
+<div th:replace="~{fragments/footer :: pie}"></div>
 
 <script th:inline="javascript">
     let lineaIdx = 0;
@@ -109,10 +115,15 @@
                         <input type="number" name="detalles[${lineaIdx}].cantidad" class="form-control" value="1" min="1" oninput="calcularTotal()">
                     </td>
                     <td>
-                        <input type="number" name="detalles[${lineaIdx}].precioUnitario" class="form-control bg-light" step="0.01" readonly>
+                        <div class="input-group">
+                            <input type="number" name="detalles[${lineaIdx}].precioUnitario" class="form-control bg-light" step="0.01" readonly>
+                            <span class="input-group-text">€</span>
+                        </div>
                     </td>
-                    <td>
-                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="eliminarLinea(${lineaIdx})"><i class="bi bi-trash"></i></button>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="eliminarLinea(${lineaIdx})">
+                            <i class="bi bi-trash"></i>
+                        </button>
                     </td>
                 </tr>`;
         document.getElementById('contenedorLineas').insertAdjacentHTML('beforeend', html);
@@ -120,9 +131,10 @@
     }
 
     function actualizarPrecio(select, idx) {
-        const precio = select.options[select.selectedIndex].getAttribute('data-precio');
-        // Usamos detalles en lugar de lineas para que coincida con el controlador
-        document.querySelector(`input[name="detalles[${idx}].precioUnitario"]`).value = precio;
+        const option = select.options[select.selectedIndex];
+        const precio = option.getAttribute('data-precio');
+        const inputPrecio = document.querySelector(`input[name="detalles[${idx}].precioUnitario"]`);
+        if(inputPrecio) inputPrecio.value = precio;
         calcularTotal();
     }
 
@@ -137,19 +149,25 @@
         const filas = document.querySelectorAll('#contenedorLineas tr');
 
         filas.forEach(fila => {
-            const cant = fila.querySelector('input[name*="cantidad"]').value || 0;
-            const precio = fila.querySelector('input[name*="precioUnitario"]').value || 0;
+            const cantInput = fila.querySelector('input[name*="cantidad"]');
+            const precioInput = fila.querySelector('input[name*="precioUnitario"]');
+
+            const cant = cantInput ? cantInput.value : 0;
+            const precio = precioInput ? precioInput.value : 0;
+
             subtotal += (parseFloat(cant) * parseFloat(precio));
         });
 
         const dtoPct = document.getElementById('inputDescuento').value || 0;
         const totalConDescuento = subtotal * (1 - (dtoPct / 100));
 
-        document.getElementById('subtotalPedido').innerText = subtotal.toFixed(2);
-        document.getElementById('totalPedido').innerText = totalConDescuento.toFixed(2);
+        document.getElementById('subtotalPedido').innerText = subtotal.toLocaleString('es-ES', {minimumFractionDigits: 2});
+        document.getElementById('totalPedido').innerText = totalConDescuento.toLocaleString('es-ES', {minimumFractionDigits: 2});
     }
 
+    // Iniciar con una línea vacía
     window.onload = agregarLinea;
 </script>
+
 </body>
 </html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard | Sergi CRM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar-dark { background-color: #1a202c; }
+        .card { border: none; border-radius: 10px; transition: transform 0.2s; }
+        .card:hover { transform: translateY(-5px); }
+        .text-primary { color: #0176d3 !important; } /* Azul Salesforce */
+        .bg-success { background-color: #2e844a !important; }
+        .bg-warning { background-color: #ffb75d !important; color: #000; }
+        .table thead { background-color: #f3f4f6; }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: menu}"></div>
+
+<div class="container-fluid px-4">
+    <h1 class="h3 mb-4 text-gray-800"><i class="fas fa-chart-line me-2"></i>Panel de Control</h1>
+
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card shadow h-100 py-2" style="border-left: 5px solid #0d6efd;">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Ventas Totales</div>
+                            <div class="h4 mb-0 font-weight-bold text-dark"
+                                 th:text="${#numbers.formatCurrency(totalVentas)}">0€</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-euro-sign fa-2x text-secondary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow h-100 py-2" style="border-left: 5px solid #ffc107;">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Pedidos Pendientes</div>
+                            <div class="h4 mb-0 font-weight-bold text-dark" th:text="${pedidosPendientes}">0</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-secondary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow h-100 py-2" style="border-left: 5px solid #198754;">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Clientes Totales</div>
+                            <div class="h4 mb-0 font-weight-bold text-dark" th:text="${totalClientes}">0</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-tie fa-2x text-secondary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="col-xl-4 col-lg-5">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-white">
+                    <h6 class="m-0 font-weight-bold text-primary">Estado de Pedidos</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="estadoPedidosChart" style="max-height: 250px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-white">
+                    <h6 class="m-0 font-weight-bold text-danger"><i class="fas fa-exclamation-triangle me-2"></i>Alertas de Inventario</h6>
+                </div>
+                <div class="card-body">
+                    <div th:each="prod : ${stockCritico}" class="alert alert-light border-start border-danger border-4 mb-2 d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong th:text="${prod.nombre}">Producto</strong>
+                            <span class="text-muted d-block small">Quedan solo <span th:text="${prod.stock}">0</span> unidades</span>
+                        </div>
+                        <a th:href="@{/productos/editar/{id}(id=${prod.id})}" class="btn btn-sm btn-outline-danger">Reponer</a>
+                    </div>
+                    <div th:if="${#lists.isEmpty(stockCritico)}" class="text-center text-muted py-3">
+                        <i class="fas fa-check-circle text-success me-1"></i> Stock optimizado
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center bg-white">
+            <h6 class="m-0 font-weight-bold text-primary">Actividad Reciente de Ventas</h6>
+            <div class="btn-group">
+                <a href="/pedidos/nuevo" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1"></i>Nuevo</a>
+                <a href="/pedidos" class="btn btn-sm btn-outline-primary">Ver Todo</a>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Cliente (Empresa)</th>
+                        <th>Vendedor</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${ultimosPedidos}">
+                        <td th:text="${#temporals.format(p.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td class="fw-bold text-dark" th:text="${p.cliente.nombreEmpresa}"></td>
+                        <td th:text="${p.usuario.nombre}"></td>
+                        <td class="text-primary fw-bold" th:text="${#numbers.formatCurrency(p.total)}"></td>
+                        <td>
+                                <span class="badge rounded-pill"
+                                      th:classappend="${p.estado == 'PAGADO' ? 'bg-success' : 'bg-warning'}"
+                                      th:text="${p.estado}"></span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(ultimosPedidos)}">
+                        <td colspan="5" class="text-center text-muted py-4">No hay ventas registradas todavía.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

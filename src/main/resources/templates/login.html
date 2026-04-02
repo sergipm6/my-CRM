@@ -2,75 +2,104 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>Acceso al Sistema | Mi CRM</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso al Sistema | Sergi CRM</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
   <style>
     body {
-      background: linear-gradient(135deg, #1e1e2f 0%, #2d2d44 100%);
+      background: radial-gradient(circle at top right, #2d2d44, #1e1e2f);
       height: 100vh;
+      display: flex;
+      align-items: center;
     }
-    .card {
-      border-radius: 1rem;
+    .card-login {
+      border-radius: 1.5rem;
+      backdrop-filter: blur(10px);
+      background-color: rgba(255, 255, 255, 0.95);
     }
-    .btn-primary {
+    .btn-login {
       background: #4e73df;
       border: none;
+      padding: 0.8rem;
       transition: all 0.3s;
     }
-    .btn-primary:hover {
+    .btn-login:hover {
       background: #2e59d9;
       transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(78, 115, 223, 0.4);
+    }
+    .form-control:focus {
+      border-color: #4e73df;
+      box-shadow: 0 0 0 0.25rem rgba(78, 115, 223, 0.1);
     }
   </style>
 </head>
-<body class="d-flex align-items-center">
+<body>
 
 <div class="container">
   <div class="row justify-content-center">
     <div class="col-md-5 col-lg-4">
-      <div class="card shadow-lg border-0">
+
+      <div class="card shadow-2-strong card-login border-0">
         <div class="card-body p-5">
+
           <div class="text-center mb-4">
-            <h2 class="fw-bold text-dark">🚀 Mi CRM</h2>
-            <span class="badge bg-soft-primary text-primary text-uppercase" style="letter-spacing: 1px; font-size: 0.7rem;">Business Portal 2026</span>
+            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+              <i class="bi bi-shield-lock-fill fs-2"></i>
+            </div>
+            <h2 class="fw-bold text-dark mb-1">Sergi CRM</h2>
+            <p class="text-muted small text-uppercase fw-semibold" style="letter-spacing: 2px;">Portal Corporativo</p>
           </div>
 
-          <div th:if="${param.error}" class="alert alert-danger d-flex align-items-center small py-2">
-            <span class="me-2">⚠️</span>
-            <span>Credenciales no válidas.</span>
+          <div th:if="${param.error}" class="alert alert-danger border-0 d-flex align-items-center py-2 shadow-sm mb-4">
+            <i class="bi bi-exclamation-circle-fill me-2"></i>
+            <span class="small">Usuario o clave incorrectos.</span>
           </div>
 
-          <div th:if="${param.logout}" class="alert alert-success d-flex align-items-center small py-2">
-            <span class="me-2">✅</span>
-            <span>Sesión cerrada con éxito.</span>
+          <div th:if="${param.logout}" class="alert alert-success border-0 d-flex align-items-center py-2 shadow-sm mb-4">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <span class="small">Has salido correctamente.</span>
           </div>
 
           <form th:action="@{/login}" method="post">
             <div class="mb-3">
               <label class="form-label small fw-bold text-secondary">Email Corporativo</label>
-              <input type="email" name="email" class="form-control form-control-lg"
-                     placeholder="nombre@empresa.com" required autofocus>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
+                <input type="email" name="email" class="form-control border-start-0 bg-light"
+                       placeholder="admin@crm.com" required autofocus>
+              </div>
             </div>
+
             <div class="mb-4">
               <label class="form-label small fw-bold text-secondary">Contraseña</label>
-              <input type="password" name="password" class="form-control form-control-lg"
-                     placeholder="••••••••" required>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-key"></i></span>
+                <input type="password" name="password" class="form-control border-start-0 bg-light"
+                       placeholder="••••••••" required>
+              </div>
             </div>
-            <div class="d-grid gap-2">
-              <button type="submit" class="btn btn-primary btn-lg fw-bold shadow-sm">
-                Iniciar Sesión
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-login text-white fw-bold shadow-sm">
+                Entrar al Sistema <i class="bi bi-arrow-right-short ms-1"></i>
               </button>
             </div>
           </form>
 
-          <div class="text-center mt-4">
-            <p class="text-muted small mb-0">&copy; 2026 Gestión B2B S.L.</p>
-          </div>
         </div>
       </div>
-      <div class="text-center mt-3">
-        <small class="text-white-50">¿Problemas de acceso? Contacta con Soporte IT.</small>
+
+      <div class="text-center mt-4">
+        <p class="text-white-50 small mb-0">&copy; 2026 Sergi CRM &middot; Gestión Inteligente</p>
+        <div class="mt-2">
+          <a href="#" class="text-decoration-none text-white-50 x-small" style="font-size: 0.75rem;">Aviso Legal</a>
+          <span class="text-white-50 mx-2">|</span>
+          <a href="#" class="text-decoration-none text-white-50 x-small" style="font-size: 0.75rem;">Soporte IT</a>
+        </div>
       </div>
+
     </div>
   </div>
 </div>
