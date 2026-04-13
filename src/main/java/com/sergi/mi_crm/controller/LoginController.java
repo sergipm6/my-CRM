@@ -37,10 +37,12 @@ public class LoginController {
 
 
         Usuario usuario = usuarioService.autenticar(email, password);
+        System.out.println(usuario);
 
         if (usuario != null) {
             // Guardamos el usuario en la sesión para que la Navbar lo reconozca
             session.setAttribute("usuarioLogueado", usuario);
+            System.out.println(session.getAttribute("usuarioLogueado"));
             return "redirect:/home";
         } else {
             // Si falla, volvemos al login con un mensaje de error
