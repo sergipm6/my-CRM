@@ -20,21 +20,54 @@ public class ProductoController {
         this.productoService = productoService;
     }
 
-    // --- VISTAS WEB (Devuelven HTML) ---
+    // --- VISTAS WEB (HTML) ---
 
     @GetMapping
     public String listarProductosWeb(Model model) {
         model.addAttribute("productos", productoService.findAll());
-        return "lista-productos"; // Renderiza el HTML con Bootstrap
+        return "lista-productos";
     }
 
     @GetMapping("/nuevo")
     public String mostrarFormulario(Model model) {
         model.addAttribute("producto", new Producto());
-        return "form-producto"; // Crearemos este HTML después
+        return "form-producto";
     }
 
-    // --- ENDPOINTS API (Devuelven JSON para JS) ---
+    // 1. MÉTODO PARA MOSTRAR EL FORMULARIO DE EDICIÓN
+    @GetMapping("/editar/{id}")
+    public String mostrarFormularioEditar(@PathVariable Long id, Model model, RedirectAttributes redirectAttrs) {
+        Optional<Producto> producto = productoService.findById(id);
+
+        if (producto.isPresent()) {
+            model.addAttribute("producto", producto.get());
+            return "form-producto"; // Reutilizamos el mismo formulario que el de "nuevo"
+        } else {
+            redirectAttrs.addFlashAttribute("error", "El producto no existe");
+            return "redirect:/productos";
+        }
+    }
+
+    // 2. MÉTODO PARA GUARDAR (Sirve para Crear y para Editar)
+    @PostMapping("/guardar")
+    public String guardarProducto(@ModelAttribute Producto producto, RedirectAttributes redirectAttrs) {
+        // Spring Data JPA detecta automáticamente:
+        // - Si el producto NO tiene ID -> Hace un INSERT (Crear)
+        // - Si el producto TIENE ID -> Hace un UPDATE (Editar)
+        productoService.save(producto);
+        redirectAttrs.addFlashAttribute("mensaje", "Producto guardado con éxito");
+        return "redirect:/productos";
+    }
+
+    @GetMapping("/eliminar/{id}")
+    public String eliminarWeb(@PathVariable Long id){
+        if(productoService.findById(id).isPresent()) {
+            productoService.deleteById(id);
+        }
+        return "redirect:/productos";
+    }
+
+
     @GetMapping("/json")
     @ResponseBody
     public List<Producto> getAll(){
@@ -45,22 +78,5 @@ public class ProductoController {
     @ResponseBody
     public Producto create(@RequestBody Producto producto){
         return productoService.save(producto);
-    }
-
-
-    @GetMapping("/eliminar/{id}")
-    public String eliminarWeb(@PathVariable Long id){
-        if(productoService.findById(id).isPresent()) {
-            productoService.deleteById(id);
-        }
-        return "redirect:/productos";
-
-    }
-
-    @PostMapping("/guardar")
-    public String guardarProducto(@ModelAttribute Producto producto, RedirectAttributes redirectAttrs) {
-        productoService.save(producto);
-        redirectAttrs.addFlashAttribute( "mensaje", "Producto guardado con éxito");
-        return "redirect:/productos";
     }
 }

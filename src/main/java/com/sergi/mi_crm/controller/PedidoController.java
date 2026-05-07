@@ -45,51 +45,79 @@ public class PedidoController {
     }
 
     @PostMapping("/guardar")
-    public String guardar(@ModelAttribute Pedido pedido, HttpSession session) {
-        // 1. LIMPIEZA: Quitamos filas de productos que vengan vacías del formulario
-        if (pedido.getDetalles() != null) {
-            pedido.getDetalles().removeIf(d -> d.getProducto() == null || d.getProducto().getId() == null);
-        }
+    public String guardar(@ModelAttribute Pedido pedido, HttpSession session, RedirectAttributes flash) {
+        limpiarYValidarPedido(pedido);
 
-        // 2. VALIDACIÓN: Si no hay productos seleccionados, abortamos
         if (pedido.getDetalles() == null || pedido.getDetalles().isEmpty()) {
-            return "redirect:/pedidos/nuevo?error=sin_productos";
+            flash.addFlashAttribute("error", "No puedes crear un pedido sin productos.");
+            return "redirect:/pedidos/nuevo";
         }
 
-        // 3. ASIGNACIÓN DE USUARIO (Blindaje contra errores de sesión/base de datos)
-        Usuario vendedor = (Usuario) session.getAttribute("usuarioLogueado");
-
-        if (vendedor == null) {
-            // Intentamos recuperar al administrador (ID 1) o al primer usuario disponible
-            vendedor = usuarioService.findById(1L).orElseGet(() -> {
-                List<Usuario> lista = usuarioService.findAll();
-                if (lista.isEmpty()) {
-                    throw new RuntimeException("No existen usuarios en la base de datos para asignar al pedido.");
-                }
-                return lista.get(0);
-            });
-        }
+        Usuario vendedor = obtenerVendedor(session);
         pedido.setUsuario(vendedor);
 
-        // 4. GUARDADO Y LÓGICA: Toda la validación de stock y cálculos se hace en el Service
         try {
             pedidoService.save(pedido);
-        } catch (RuntimeException e) {
-            // Si el Service lanza error de stock, podrías capturarlo aquí para mostrarlo en la UI
-            return "redirect:/pedidos/nuevo?error=" + e.getMessage();
+            flash.addFlashAttribute("success", "Pedido guardado correctamente.");
+        } catch (Exception e) {
+            // Enviamos un mensaje genérico para evitar el error de Tomcat
+            flash.addFlashAttribute("error", "Error de base de datos: Asegúrese de que el usuario y cliente son válidos.");
+            return "redirect:/pedidos/nuevo";
         }
 
         return "redirect:/pedidos";
     }
 
-    //Ver detalle del pedido
+    // --- MÉTODOS DE EDICIÓN AÑADIDOS ---
+
+    @GetMapping("/editar/{id}")
+    public String mostrarFormularioEditar(@PathVariable Long id, Model model, RedirectAttributes flash) {
+        Optional<Pedido> pedidoOpt = pedidoService.findById(id);
+
+        if (pedidoOpt.isEmpty()) {
+            flash.addFlashAttribute("error", "El pedido no existe.");
+            return "redirect:/pedidos";
+        }
+
+        model.addAttribute("pedido", pedidoOpt.get());
+        model.addAttribute("clientes", clienteService.findAll());
+        model.addAttribute("productos", productoService.findAll());
+        return "form-pedido"; // Reutilizamos el mismo formulario
+    }
+
+    @PostMapping("/editar/{id}")
+    public String actualizarPedido(@PathVariable Long id, @ModelAttribute Pedido pedido,
+                                   HttpSession session, RedirectAttributes flash) {
+        pedido.setId(id);
+        limpiarYValidarPedido(pedido);
+
+        if (pedido.getDetalles() == null || pedido.getDetalles().isEmpty()) {
+            flash.addFlashAttribute("error", "El pedido debe tener al menos un producto.");
+            return "redirect:/pedidos/editar/" + id;
+        }
+
+        Usuario vendedor = obtenerVendedor(session);
+        pedido.setUsuario(vendedor);
+
+        try {
+            pedidoService.save(pedido);
+            flash.addFlashAttribute("success", "Pedido actualizado.");
+        } catch (Exception e) {
+            flash.addFlashAttribute("error", "No se pudo actualizar el pedido. Error de integridad.");
+            return "redirect:/pedidos/editar/" + id;
+        }
+
+        return "redirect:/pedidos";
+    }
+
+
     @GetMapping("/ver/{id}")
     public String verDetalle(@PathVariable Long id, Model model, RedirectAttributes flash) {
         Optional<Pedido> pedidoOpt = pedidoService.findById(id);
 
         if (pedidoOpt.isEmpty()) {
             flash.addFlashAttribute("error", "El pedido #" + id + " ya no existe.");
-            return "redirect:/pedidos/dashboard";
+            return "redirect:/pedidos";
         }
 
         model.addAttribute("pedido", pedidoOpt.get());
@@ -100,5 +128,22 @@ public class PedidoController {
     public String eliminar(@PathVariable Long id) {
         pedidoService.deleteById(id);
         return "redirect:/pedidos";
+    }
+
+
+    private void limpiarYValidarPedido(Pedido pedido) {
+        if (pedido.getDetalles() != null) {
+            pedido.getDetalles().removeIf(d -> d.getProducto() == null || d.getProducto().getId() == null);
+            // Vincular cada detalle con el pedido (importante para JPA)
+            pedido.getDetalles().forEach(detalle -> detalle.setPedido(pedido));
+        }
+    }
+
+    private Usuario obtenerVendedor(HttpSession session) {
+        Usuario vendedor = (Usuario) session.getAttribute("usuarioLogueado");
+        if (vendedor == null) {
+            vendedor = usuarioService.findById(1L).orElseGet(() -> usuarioService.findAll().get(0));
+        }
+        return vendedor;
     }
 }

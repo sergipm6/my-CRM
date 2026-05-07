@@ -68,9 +68,17 @@
                         </td>
                         <td class="no-print">
                             <div class="btn-group shadow-sm">
+                                <!-- Ver Detalle -->
                                 <a th:href="@{/pedidos/ver/{id}(id=${p.id})}" class="btn btn-outline-info btn-sm" title="Ver Detalle">
                                     <i class="bi bi-eye-fill"></i>
                                 </a>
+
+                                <!-- EDITAR PEDIDO (Añadido) -->
+                                <a th:href="@{/pedidos/editar/{id}(id=${p.id})}" class="btn btn-outline-primary btn-sm" title="Editar Pedido">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+
+                                <!-- Eliminar -->
                                 <a th:href="@{/pedidos/eliminar/{id}(id=${p.id})}"
                                    class="btn btn-outline-danger btn-sm"
                                    title="Eliminar"

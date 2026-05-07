@@ -5,7 +5,10 @@ import com.sergi.mi_crm.model.Cliente;
 import org.springframework.stereotype.Controller; // Usa Controller, no RestController
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/clientes")
@@ -35,6 +38,28 @@ public class ClienteController {
     public String guardar(@ModelAttribute Cliente cliente) {
         clienteService.save(cliente);
         return "redirect:/clientes"; // Redirige a la lista
+    }
+
+    @GetMapping("/editar/{id}")
+    public String showEditar(@PathVariable Long id, Model model, RedirectAttributes flash) {
+        Optional<Cliente> clienteOpt = clienteService.findById(id);
+
+        if (clienteOpt.isPresent()) {
+            model.addAttribute("cliente", clienteOpt.get()); // Mandamos el objeto Cliente, NO el Optional
+            return "form-cliente";
+        } else {
+            flash.addFlashAttribute("error", "El cliente no existe");
+            return "redirect:/clientes";
+        }
+    }
+
+    @PostMapping("/editar/{id}")
+    public String editarCliente(@PathVariable Long id, @ModelAttribute("cliente") Cliente clienteActualizado) {
+
+        clienteActualizado.setId(id);
+        clienteService.save(clienteActualizado);
+
+        return "redirect:/lista-clientes";
     }
 
     @GetMapping("/eliminar/{id}")

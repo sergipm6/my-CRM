@@ -15,10 +15,14 @@
         <div class="col-md-7">
             <div class="card shadow-lg border-0">
                 <div class="card-header bg-primary text-white py-3">
-                    <h4 class="mb-0 text-center">🏢 Alta de Cliente Corporativo</h4>
+                    <h4 class="mb-0 text-center" th:text="${cliente.id != null} ? '📝 Editar Cliente' : '🏢 Alta de Cliente Corporativo'">
+                        🏢 Alta de Cliente Corporativo
+                    </h4>
                 </div>
                 <div class="card-body p-4">
                     <form th:action="@{/clientes/guardar}" th:object="${cliente}" method="post">
+
+                        <input type="hidden" th:field="*{id}" />
 
                         <div class="row">
                             <div class="col-md-8 mb-3">
@@ -51,7 +55,10 @@
                         </div>
 
                         <div class="d-grid gap-2">
-                            <button type="submit" class="btn btn-primary btn-lg fw-bold shadow-sm">Registrar Empresa</button>
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold shadow-sm"
+                                    th:text="${cliente.id != null} ? 'Guardar Cambios' : 'Registrar Empresa'">
+                                Registrar Empresa
+                            </button>
                             <a th:href="@{/clientes}" class="btn btn-link text-muted text-center">Cancelar y volver</a>
                         </div>
                     </form>
